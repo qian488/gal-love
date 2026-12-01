@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import sqlite3
-from pathlib import Path
 
 import pytest
 
@@ -9,7 +8,7 @@ from app.recommend import persona
 from app.recommend import persona_motivation as motivation
 from app.repository import get_settings
 
-DB_PATH = Path(__file__).resolve().parents[1] / "data" / "gallove.db"
+from .helpers import REAL_DB_PATH as DB_PATH, has_real_db
 
 
 def _extreme_answers(sign: int = 1) -> dict[str, str]:
@@ -151,7 +150,7 @@ def test_partial_save_keeps_only_valid_pairs(conn):
     assert saved["result"]["completed"] is False
 
 
-@pytest.mark.skipif(not DB_PATH.exists(), reason="本地词库不存在")
+@pytest.mark.skipif(not has_real_db(), reason="本地词库不存在或未导入完整数据")
 def test_every_used_tag_exists_in_database():
     connection = sqlite3.connect(DB_PATH)
     try:

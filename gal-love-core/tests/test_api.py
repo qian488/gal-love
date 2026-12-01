@@ -17,6 +17,14 @@ def client(db_path: Path) -> TestClient:
         yield test_client
 
 
+def test_create_app_initializes_db_on_startup(tmp_path: Path):
+    target = tmp_path / "startup.db"
+    app = create_app(target)
+    assert not target.exists()
+    with TestClient(app):
+        assert target.exists()
+
+
 def _create_work(client: TestClient, **overrides) -> dict:
     payload = {
         "title": "API Work",

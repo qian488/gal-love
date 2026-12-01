@@ -342,6 +342,7 @@ GET    /api/admin/sync-runs       同步记录
 - [x] 新增 GitHub Actions：后端 `pytest`、前端 `npm ci + build + test`；补充 `requirements.lock`
 - [x] 前端测试基建：vitest + @vue/test-utils + jsdom，覆盖 api 参数拼装、store 设置映射、画像入口渲染；删除无引用的 `TasteQuiz.vue`
 - [x] 后端 218 项测试、前端 7 项测试通过，`npm run build` 通过
+- [x] 修复首次 GitHub Actions 后端失败：`app.main` 模块级建库导致空 `data/gallove.db`，依赖真实词库的测试误跑；改为应用 startup 建库，测试按数据完整性判定跳过；本地 219 项通过，无词库环境 217 通过 / 2 跳过
 
 ---
 
@@ -395,3 +396,4 @@ GET    /api/admin/sync-runs       同步记录
 - 2026-11-26：性能与数据质量：`FeatureIndex` 增加跨请求缓存（数据签名 ~10 ms 校验），`/api/recommendations` 0.64–0.75 s → 0.12 s；标签按 `category` 加权（ero 0.25 / tech 0.5），画像向量中 ero 占比 21.2% → 2.9%；中文标签 89 → 344 条，非 ero 曝光覆盖 9.2% → 62.6%。
 - 2026-11-26：工程化：`repository.py`（1097 行）拆为包；`recommendations` 按批保留 20 批；新增 GitHub Actions（pytest + npm ci/build/test）与 `requirements.lock`；前端引入 vitest（7 个用例）并删除无引用的 `TasteQuiz.vue`。后端 218 项、前端 7 项测试通过。
 - 2026-11-26：NSFW 策略与设置收敛：新增 `nsfw_policy`（off/story/all）替代布尔开关，`story` 档可选池 660 → 1988；`home_profile_sources` 成为唯一真相源，`include_nsfw` / `quiz_merge_home` 退为派生兼容字段。实测三档池 660 / 1988 / 2962，二选一在 `story` 档能取到成人剧情作。
+- 2026-12-01：修复 CI 后端 pytest 失败（2 failed / 216 passed）：`app/main.py` 模块级 `create_app()` 在导入时创建空默认库，使仅判断文件存在的词库测试在 CI 上误跑；改为 FastAPI `lifespan` 启动时建库，词库测试改用 `has_real_db()` 校验数据完整性，并新增启动建库回归测试。本地 219 项通过，无词库副本 217 通过 / 2 跳过。

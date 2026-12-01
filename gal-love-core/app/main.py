@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -108,14 +109,21 @@ def _run_bangumi_import(
         )
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> None:
+    """应用启动时初始化数据库，避免模块导入就创建默认空库。"""
+    init_db(Path(app.state.db_path))
+    yield
+
+
 def create_app(db_path: str | Path | None = None) -> FastAPI:
     path = Path(db_path or settings.db_path)
-    init_db(path)
 
     app = FastAPI(
         title="Gal Love Personal API",
         description="个人向视觉小说 / AVG 推荐系统的数据与推荐 API",
         version="0.1.0",
+        lifespan=lifespan,
     )
     app.state.db_path = str(path)
     app.add_middleware(

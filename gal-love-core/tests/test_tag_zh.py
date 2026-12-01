@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 import sqlite3
-from pathlib import Path
 
 import pytest
 
@@ -14,7 +13,7 @@ from app.tag_zh import (
     canonical_lookup_keys,
 )
 
-DB_PATH = Path(__file__).resolve().parents[1] / "data" / "gallove.db"
+from .helpers import REAL_DB_PATH as DB_PATH, has_real_db
 
 
 def _all_spellings():
@@ -85,7 +84,7 @@ def test_canonical_lookup_keys_cover_all_spellings():
     assert normalize_text("male protag") in keys
 
 
-@pytest.mark.skipif(not DB_PATH.exists(), reason="repository database not available")
+@pytest.mark.skipif(not has_real_db(), reason="本地词库不存在或未导入完整数据")
 def test_non_ero_top_280_hit_rate():
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row

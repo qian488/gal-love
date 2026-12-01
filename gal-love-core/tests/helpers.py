@@ -1,9 +1,30 @@
 from __future__ import annotations
 
 import sqlite3
+from pathlib import Path
 from typing import Any
 
 from app.repository import save_work_payload
+
+REAL_DB_PATH = Path(__file__).resolve().parents[1] / "data" / "gallove.db"
+
+
+def has_real_db() -> bool:
+    """词库测试只在数据库确实含真实数据时运行。
+
+    仅判断文件存在并不可靠：CI 环境可能只有初始化后的空库。
+    """
+    if not REAL_DB_PATH.exists():
+        return False
+    conn = sqlite3.connect(REAL_DB_PATH)
+    try:
+        tags = conn.execute("SELECT COUNT(*) FROM tags").fetchone()[0]
+        works = conn.execute("SELECT COUNT(*) FROM works").fetchone()[0]
+    except sqlite3.Error:
+        return False
+    finally:
+        conn.close()
+    return tags >= 280 and works >= 280
 
 
 def add_work(
